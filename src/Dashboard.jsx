@@ -9,7 +9,7 @@ function Dashboard({user, setUser}) {
   }
   return (
     <>
-    <div className='text-3xl text-red-500'>this is Dashboard</div>
+    <div className='text-3xl text-red-500' >this is Dashboard</div>
     <Button onClick={handleLogout}>Logout</Button>   
     </>
   )

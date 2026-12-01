@@ -1,42 +1,44 @@
-import axios from 'axios';
-import React, { useEffect, useState }  from 'react'
-import { UserContext } from '../Contexts'
 
-export const UserProvider = ({children}) => {
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { UserContext } from "../Contexts";
 
-    const [user, setUser] = useState();
-    const [LoadingUser, setLoadingUser] = useState(true); 
+export const UserProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [loadingUser, setLoadingUser] = useState(true);
 
-
-    const token = localStorage.getItem('token');
   useEffect(() => {
-    if (token) {
-      axios.get('https://myeasykart.codeyogi.io/me', {
-        headers: {
-          Authorization: token,
-        },
-      })
-        .then((response) => {
-          setUser(response.data);
-          setLoadingUser(false);
-        }).catch(() =>{
-          localStorage.removeItem('token');
-          setLoadingUser(false);
-        });
-    } else {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
       setLoadingUser(false);
+      return;
     }
+
+    axios.get("https://myeasykart.codeyogi.io/me", {
+      headers: {
+        Authorization: token,
+      },
+    })
+      .then((response) => {
+        setUser(response.data);
+      })
+      .catch(() => {
+        localStorage.removeItem("token");
+        setUser(null);
+      })
+      .finally(() => {
+        setLoadingUser(false);
+      });
   }, []);
 
-  if (LoadingUser) {
-    return (<div>loading...</div>)
+  if (loadingUser) {
+    return <div>Loading user...</div>;
   }
 
   return (
-    <>
-      
-
-      <UserContext.Provider value={{user, setUser}}>{children}</UserContext.Provider>
-    </>
-  )
-}
+    <UserContext.Provider value={{ user, setUser }}>
+      {children}
+    </UserContext.Provider>
+  );
+};

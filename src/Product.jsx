@@ -1,19 +1,62 @@
-import React from 'react'
+
+import React from "react";
 import { Link } from "react-router-dom";
 
-const Product = ({title, price, category, thumbnail , rating, id }) => {
+const Product = ({ product }) => {
+  if (!product) return null;
+
+  const ratingStars =
+    typeof product.rating === "object"
+      ? product.rating?.stars
+      : product.rating;
+
+  const ratingCount =
+    typeof product.rating === "object"
+      ? product.rating?.count
+      : null;
+
   return (
-    <div className='bg-white max-w-sm rounded overflow-hidden shadow-lg'>
-      <div className='w-full aspect-square'>
-        <img className='w-full h-full object-cover' src={thumbnail}/>
-        </div>
-        <div className='font-semibold text-gray-400 ml-2 mt-2'>{category}</div>
-        <div className='font-medium ml-2 mt-2'>{title}</div>
-        <div className='ml-2 mt-2'> $ {price}</div>
-        <div className='ml-2 mt-2 mb-2  '>{rating}</div>
-        <Link className='text-yellow-600 font-bold ml-2 hover:cursor-pointer hover:underline hover:text-blue-700  ' to={"/products/" + id}>View Detail</Link>
+    <div className="border rounded-lg p-4 shadow-md hover:shadow-lg transition">
+
+      <Link to={`/products/${product.id}`}>
+
+        <img
+          src={product.image}
+          alt={product.name}
+          className="w-full h-48 object-contain mb-4"
+          onError={(e) => {
+            e.currentTarget.alt = "Image not available";
+          }}
+        />
+
+        <h2 className="text-lg font-semibold mb-2">
+          {product.name}
+        </h2>
+
+      </Link>
+
+      <p className="text-xl font-bold text-orange-600">
+        ${(Number(product.priceCents) / 100).toFixed(2)}
+      </p>
+
+      <div className="flex items-center gap-2 mt-2">
+        <span className="text-yellow-500">
+          ⭐ {ratingStars ?? "No rating"}
+        </span>
+
+        {ratingCount != null && (
+          <span className="text-gray-500 text-sm">
+            ({ratingCount} reviews)
+          </span>
+        )}
+      </div>
+
+      <p className="text-gray-600 text-sm mt-2">
+        {product.description}
+      </p>
 
     </div>
-  )
-}
+  );
+};
+
 export default Product;

@@ -1,22 +1,18 @@
-import React from 'react'
-import Product  from './Product';
 
+import React from "react";
+import Product from "./Product";
 
-const Productlist = ({data}) => {
-  
- return (
-  <>
-    <div className='md:grid grid-cols-3 gap-2 space-y-2 md:space-y-0 '>
-      {data && data.map(function(item) {
-       return <Product key={item.id} {...item}/> 
-      }
-      
-      )
-    }
+const Productlist = ({ data = [] }) => {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      {data.map((product) => (
+        <Product
+          key={product.id}
+          product={product}
+        />
+      ))}
     </div>
-    
-    </>
   );
+};
 
-  }
-  export default Productlist;
+export default Productlist;

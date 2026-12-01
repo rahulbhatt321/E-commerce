@@ -8,10 +8,11 @@ import { CgSpinnerTwoAlt } from "react-icons/cg";
 import { FiArrowRight } from 'react-icons/fi';
 import { FiArrowLeft } from 'react-icons/fi';
 import { Button } from './Button';
+import { withCart } from './withProvider';
 
 
 
-export const Productdetails = ({ onAddToCart }) => {
+export const Productdetails = ({ AddToCart }) => {
 
   const params = useParams();
   const id = +params.id;
@@ -24,13 +25,7 @@ export const Productdetails = ({ onAddToCart }) => {
 
 
   useEffect(function () {
-    // for(let i=0; i<virtual.length; i++) {
-    //     const p=virtual[i];
-    //     if(id==p.id){
-    //       setproduct(p);
-    //       break;
-    //     }
-    //   }
+    
     getProductData(id).then(p => {
       setproduct(p);
       setLoading(false);
@@ -41,7 +36,7 @@ export const Productdetails = ({ onAddToCart }) => {
     setCount(+event.target.value);
   }
   function handleButtonClick() {
-    onAddToCart(id, count)
+    AddToCart(id, count)
   }
 
   if (loading) {
@@ -60,15 +55,15 @@ export const Productdetails = ({ onAddToCart }) => {
       </div>
       <div className='container px-2 py-4  flex border-4  border-gray-200 m-4 max-w-screen-lg mx-auto bg-white'>
         <div className='w-8/12'>
-          <img className='w-full h-full object-cover' src={product.thumbnail} alt="product" />
+          <img className='w-full h-full object-cover' src={product.image} alt="product" />
         </div>
         <div className='flex flex-col ml-8'>
           <div className='text-3xl'>
-            <h1>{product.title}</h1>
+            <h1>{product.name}</h1>
           </div>
 
           <div className='text-2xl mt-3 font-semibold'>
-            <h1>  $ {product.price}</h1>
+            <h1>  $ {product.priceCents}</h1>
           </div>
 
           <div className='text-xl w-85 mt-8 '>
@@ -111,4 +106,4 @@ export const Productdetails = ({ onAddToCart }) => {
     </>
   )
 }
-export default Productdetails;
+export default withCart(Productdetails);

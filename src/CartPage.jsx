@@ -1,48 +1,64 @@
-import React, { useState } from 'react'
-import { useEffect } from 'react';
-import { getProductData } from './api';
-import { ImCross } from 'react-icons/im';
-import { CartList } from './CartList';
+
+import React, { useEffect, useState } from "react";
+import { CartList } from "./CartList";
+import { withCart } from "./withProvider";
+import { getProductByIds } from "./api";
 
 function CartPage({ cart, updateCart }) {
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState([]);
-  
 
-  
+  useEffect(() => {
+    let isMounted = true;
 
-  useEffect(function () {
-    setLoading(true);
-    const productIds = Object.keys(cart);
-    const myProductPromises = productIds.map(function (id) {
-      return getProductData(id);
-    });
-    Promise.all(myProductPromises).then(function (products) {
-      setProducts(products);
-      setLoading(false);
-    });
+    async function fetchCartProducts() {
+      setLoading(true);
+
+      try {
+        const productIds = Object.keys(cart || {});
+
+        if (productIds.length === 0) {
+          setProducts([]);
+          return;
+        }
+
+        const data = await getProductByIds(productIds);
+
+        if (isMounted) {
+          setProducts(data);
+        }
+      } catch (error) {
+        console.error("Error fetching cart products:", error);
+        if (isMounted) setProducts([]);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    }
+
+    fetchCartProducts();
+
+    return () => {
+      isMounted = false;
+    };
   }, [cart]);
 
-  
-  function updateMyCart() {
-    updateCart(localCart);
-
+  if (loading) {
+    return <h1 className="text-3xl">Loading...</h1>;
   }
 
- 
-  if (loading) {
-    return (<h1 className='text-3xl'>loading...</h1>);
+  if (products.length === 0) {
+    return <h1 className="text-2xl text-center py-20">Your cart is empty.</h1>;
   }
 
   return (
-    <>
-      <div className='max-w-6xl py-20 px-16 mx-auto shadow-3xl shadow shadow-black'>
-        <CartList products={products} cart={cart} updateCart={updateCart}/>
-
-      </div>
-
-    
-    </>
+    <div className="max-w-6xl py-20 px-16 mx-auto shadow-3xl shadow-black">
+      <CartList
+        products={products}
+        cart={cart}
+        updateCart={updateCart}
+      />
+    </div>
   );
 }
-export default CartPage;
+
+export default withCart(CartPage);

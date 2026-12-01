@@ -1,4 +1,6 @@
+
 import { createContext } from "react";
 
-export const UserContext = createContext();
-export const AlertContext = createContext();
+export const UserContext = createContext(null);
+export const AlertContext = createContext(null);
+export const CartContext = createContext(null);

@@ -1,15 +1,26 @@
+
 import { useContext } from "react";
-import { AlertContext, UserContext} from "./Contexts";
+import {
+  UserContext,
+  AlertContext,
+  CartContext
+} from "./Contexts";
 
-const withProvider = (Provider) =>  (IncomingComponent) =>(props)=> {
-     const contextData= useContext(Provider);
-     return <IncomingComponent {...props} {...contextData}/>
+const withProvider = (Context) => (IncomingComponent) => {
+  return function WrappedComponent(props) {
+    const contextData = useContext(Context);
+
+    return (
+      <IncomingComponent
+        {...props}
+        {...(contextData || {})}
+      />
+    );
   };
-
-
- 
+};
 
 export default withProvider;
 
-export const withAlert =withProvider(AlertContext);
-export const withUser =withProvider(UserContext);
+export const withUser = withProvider(UserContext);
+export const withAlert = withProvider(AlertContext);
+export const withCart = withProvider(CartContext);
